@@ -1,6 +1,6 @@
 #pragma once
-#include <Windows.h>
-#include <Xinput.h>
+#include <windows.h>
+#include <xinput.h>
 
 #include <yaml-cpp/yaml.h>
 #include <memory>

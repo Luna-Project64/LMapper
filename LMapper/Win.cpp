@@ -94,37 +94,53 @@ controller:
     offset: Y
   deadzone: 0.01)";
 
+#ifdef DOWS
+#define _open open
+#define _write write
+#define _close close
+#define _O_BINARY 0
+#define _O_WRONLY O_WRONLY
+#define _O_CREAT O_CREAT
+#define _O_EXCL O_EXCL
+#include <sys/fcntl.h>
+#include <unistd.h>
+#endif
+
 namespace Win
 {
-    std::string ConfigPath()
+  std::string ConfigPath()
+  {
+    static char _strPath[4096] = {};
+    if ('\0' != *_strPath)
+      return _strPath;
+
+    if (*gPluginConfigDir)
     {
-		static char _strPath[4096] = {};
-		if ('\0' != *_strPath)
-			return _strPath;
-
-        if (*gPluginConfigDir)
-        {
-            strncpy_s(_strPath, gPluginConfigDir, sizeof(_strPath));
-		}
-        else
-        {
-            SHGetFolderPath(NULL,
-                CSIDL_APPDATA,
-                NULL,
-                0,
-                _strPath);
-        }
-
-		PathAppend(_strPath, "LMapper");
-		CreateDirectory(_strPath, nullptr); // can fail, ignore errors
-		PathAppend(_strPath, "cfg.yaml");
-		int fd = _open(_strPath, _O_BINARY | _O_WRONLY | _O_CREAT | _O_EXCL, 0666);
-		if (-1 != fd)
-		{
-			_write(fd, kDefaultConfig, sizeof(kDefaultConfig) - 1);
-			_close(fd);
-		}
-
-        return _strPath;
+#ifdef DOWS
+      strncpy(_strPath, gPluginConfigDir, sizeof(_strPath));
+#else
+      strncpy_s(_strPath, gPluginConfigDir, sizeof(_strPath));
+#endif
     }
+    else
+    {
+      SHGetFolderPath(NULL,
+                      CSIDL_APPDATA,
+                      NULL,
+                      0,
+                      _strPath);
+    }
+
+    PathAppend(_strPath, "LMapper");
+    CreateDirectory(_strPath, nullptr); // can fail, ignore errors
+    PathAppend(_strPath, "cfg.yaml");
+    int fd = _open(_strPath, _O_BINARY | _O_WRONLY | _O_CREAT | _O_EXCL, 0666);
+    if (-1 != fd)
+    {
+      _write(fd, kDefaultConfig, strlen(kDefaultConfig));
+      _close(fd);
+    }
+
+    return _strPath;
+  }
 }

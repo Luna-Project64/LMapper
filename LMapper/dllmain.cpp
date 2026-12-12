@@ -8,6 +8,27 @@
 
 static Plugin gPlugin;
 
+#ifdef DOWS
+#include <dlfcn.h>
+#include <stdlib.h>
+
+extern BOOL WINAPI DllMain( HINSTANCE hinst, DWORD reason, LPVOID reserved );
+
+extern "C" void dows_dll_register(const char* name, void* dllMain, HMODULE hm);
+
+__attribute__((visibility("hidden"))) IMAGE_DOS_HEADER __ImageBase;
+
+__attribute__((constructor))
+static void _enter()
+{
+    Dl_info info;
+    if (!dladdr((void *)_enter, &info))
+        abort();
+
+    dows_dll_register(info.dli_fname, (void*) DllMain, (HMODULE) &__ImageBase);
+}
+#endif
+
 EXPORT void CALL OpenDLL(void);
 BOOL APIENTRY DllMain( HMODULE hModule,
                        DWORD  ul_reason_for_call,
@@ -125,7 +146,11 @@ EXPORT void CALL GetDllInfo(PLUGIN_INFO* PluginInfo)
     PluginInfo->Version = 0x0100;
     PluginInfo->Type = PLUGIN_TYPE_CONTROLLER;
     static const char PluginName[] = "LINK's Mapper 2.0";
+#ifdef DOWS
+    strncpy(PluginInfo->Name, PluginName, sizeof(PluginName));
+#else
     strncpy_s(PluginInfo->Name, PluginName, sizeof(PluginName));
+#endif
 }
 
 /******************************************************************
