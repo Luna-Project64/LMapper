@@ -221,7 +221,7 @@ EXPORT void CALL ReadController(int Control, BYTE* Command)
 *******************************************************************/
 EXPORT void CALL RomClosed(void)
 {
-    return;
+    XInputEnable(FALSE);
 }
 
 /******************************************************************
@@ -235,6 +235,7 @@ EXPORT void CALL RomOpen(void)
 {
     gPlugin.ReadConfig();
     gPlugin.clearKeys();
+    XInputEnable(TRUE);
 }
 
 /******************************************************************
