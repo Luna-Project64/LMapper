@@ -1,6 +1,5 @@
 PARALLEL_RSP_1.0 {
   global:
-    OpenDLL;
     CloseDLL;
     DllConfig;
     DllAbout;
